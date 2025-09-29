@@ -1,52 +1,78 @@
--- PLEASE READ THIS BEFORE RUNNING THE EXERCISE
-
--- ⚠️ IMPORTANT: This SQL file may crash due to two common issues: comments and missing semicolons.
-
--- ✅ Suggestions:
--- 1) Always end each SQL query with a semicolon `;`
--- 2) Ensure comments are well-formed:
---    - Use `--` for single-line comments only
---    - Avoid inline comments after queries
---    - Do not use `/* */` multi-line comments, as they may break execution
-
--- -----------------------------------------------
--- queries.sql
--- Complete each mission by writing your SQL query
--- directly below the corresponding instruction
--- -----------------------------------------------
-
 SELECT * FROM regions;
 SELECT * FROM species;
 SELECT * FROM climate;
 SELECT * FROM observations;
+-- NIVEL 1
+-- 1. Primeras 10 observaciones
+SELECT * 
+FROM observations
+LIMIT 10;
 
+-- 2. Identificadores de región únicos
+SELECT DISTINCT region_id 
+FROM observations;
 
--- MISSION 1
--- Your query here;
+-- 3. Número de especies distintas observadas
+SELECT COUNT(DISTINCT species_id) AS total_species
+FROM observations;
 
--- MISSION 2
--- Your query here;
+-- 4. Observaciones en la región con id = 2
+SELECT COUNT(*) AS total_observations_region_2
+FROM observations
+WHERE region_id = 2;
 
+-- 5. Observaciones del día 1998-08-08
+SELECT COUNT(*) AS observations_on_date
+FROM observations
+WHERE observation_date = '1998-08-08';
+-- NIVEL 2
+-- 6. Región con más observaciones
+SELECT region_id, COUNT(*) AS total_observations
+FROM observations
+GROUP BY region_id
+ORDER BY total_observations DESC
+LIMIT 1;
 
--- MISSION 3
--- Your query here;
+-- 7. Los 5 species_id más frecuentes
+SELECT species_id, COUNT(*) AS total
+FROM observations
+GROUP BY species_id
+ORDER BY total DESC
+LIMIT 5;
+-- 8. Especies con menos de 5 registros
+SELECT species_id, COUNT(*) AS total
+FROM observations
+GROUP BY species_id
+HAVING COUNT(*) < 5;
 
+-- 9. Observadores con más observaciones
+SELECT observer, COUNT(*) AS total
+FROM observations
+GROUP BY observer
+ORDER BY total DESC;
+-- NIVEL 3
+-- 10. Nombre de la región para cada observación
+SELECT o.id AS observation_id, r.name AS region_name
+FROM observations o
+JOIN regions r ON o.region_id = r.id;
 
--- MISSION 4
--- Your query here;
+-- 11. Nombre científico de cada especie observada
+SELECT o.id AS observation_id, s.scientific_name
+FROM observations o
+JOIN species s ON o.species_id = s.id;
 
-
--- MISSION 5
--- Your query here;
-
-
--- MISSION 6
--- Your query here;
-
-
--- MISSION 7
--- Your query here;
-
-
--- MISSION 8
--- Your query here;
+-- 12. Especie más observada por cada región
+SELECT r.name AS region_name, s.scientific_name, COUNT(*) AS total
+FROM observations o
+JOIN regions r ON o.region_id = r.id
+JOIN species s ON o.species_id = s.id
+GROUP BY r.name, s.scientific_name
+HAVING COUNT(*) = (
+    SELECT MAX(cnt) 
+    FROM (
+        SELECT COUNT(*) AS cnt
+        FROM observations o2
+        WHERE o2.region_id = o.region_id
+        GROUP BY o2.species_id
+    ) sub
+);

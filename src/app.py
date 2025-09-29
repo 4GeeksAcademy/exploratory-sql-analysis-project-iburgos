@@ -25,10 +25,15 @@ def connect():
 # Run student-defined queries from queries.sql
 def run_queries_from_file(engine, filepath):
     try:
-        with open(filepath, 'r') as file:
-            content = file.read()
-        queries = [q.strip() for q in content.split(';') if q.strip()]
-        for i, query in enumerate(queries, start=0):
+       with open(filepath, 'r', encoding='utf-8') as file:
+            # Eliminar todas las líneas que sean solo comentarios (-- ...)
+        content = "\n".join(
+         line for line in file if not line.strip().startswith("--")
+        )
+
+       queries = [q.strip() for q in content.split(';') if q.strip()]
+      
+       for i, query in enumerate(queries, start=0):
             # Skip if it's just a comment
             if query.startswith('--') or not any(c.isalnum() for c in query):
                 continue
@@ -47,3 +52,4 @@ if __name__ == "__main__":
     engine = connect()
     if engine:
         run_queries_from_file(engine, './src/sql/queries.sql')
+
